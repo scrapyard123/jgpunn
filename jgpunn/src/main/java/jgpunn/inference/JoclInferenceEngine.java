@@ -106,8 +106,10 @@ public class JoclInferenceEngine implements InferenceEngine {
             denseKernelSource = JoclKernels.DENSE_KERNEL;
         }
 
+        stopwatch.startCompilation();
         denseReLuKernel = compileKernel(context, denseReLuKernelSource, "DenseReLuKernel");
         denseKernel = compileKernel(context, denseKernelSource, "DenseKernel");
+        stopwatch.registerCompilation();
     }
 
     /**

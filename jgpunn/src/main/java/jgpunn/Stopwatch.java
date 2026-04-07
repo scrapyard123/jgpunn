@@ -24,6 +24,9 @@ public class Stopwatch {
     private long memoryReleaseStartTime = 0;
     private long memoryReleaseTime = 0;
 
+    private long compilationStartTime = 0;
+    private long compilationTime = 0;
+
 
     public void startTotal() {
         totalStartTime = System.currentTimeMillis();
@@ -85,10 +88,18 @@ public class Stopwatch {
         memoryReleaseTime += System.currentTimeMillis() - memoryReleaseStartTime;
     }
 
+    public void startCompilation() {
+        compilationStartTime = System.currentTimeMillis();
+    }
+
+    public void registerCompilation() {
+        compilationTime += System.currentTimeMillis() - compilationStartTime;
+    }
+
     @Override
     public String toString() {
-        return "Stopwatch[total=" + totalTime +
-                ": kernel1=" + kernel1Time + ", kernel2=" + kernel2Time +
+        return "Stopwatch[total=" + (totalTime + compilationTime) +
+                ": kernel1=" + kernel1Time + ", kernel2=" + kernel2Time + ", comp=" + compilationTime +
                 ": write=" + memoryWriteTime + ", calc=" + calculationTime +
                 ", read=" + memoryReadTime + ", release=" + memoryReleaseTime +
                 "]";
