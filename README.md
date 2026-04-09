@@ -10,9 +10,13 @@ Steps to run the project, tested on Linux only:
 7. Run `python input_export.py` to create test data (`input-<digit>.json`).
 8. Go to `jgpunn`.
 9. Build the project: `mvn clean package`.
-10. To run benchmarks: run `java -cp target/jgpunn-0.1-SNAPSHOT.jar jgpunn.BenchmarkMain` and compare results with those noted before.
+10. To run benchmarks: run `./benchmark-suite.sh` to execute all configurations, or invoke `java -cp target/jgpunn-0.1-SNAPSHOT.jar jgpunn.BenchmarkMain` directly with options below.
     - If there are no available devices/platforms, install appropriate GPU drivers/CPU runtimes.
-    - You can provide `-DOPENCL_PLATFORM=<platform ID>` option to pick non-default OpenCL platform. `NONE` will cause the code to run directly on JVM.
-    - To run handwritten OpenCL C version directly on JOCL, provide `-DINFERENCE_ENGINE=JOCL` and `-DOPENCL_PLATFORM=<platform ID>` options.
-    - To run Bytecoder version directly on JOCL, in addition to above parameters, add `-DUSE_BYTECODER_KERNEL=1` option.
+    - `-DOPENCL_PLATFORM=<platform ID>` — pick an OpenCL platform. `NONE` runs directly on the JVM via Bytecoder's CPU backend.
+    - `-DINFERENCE_ENGINE=JOCL` — use the JOCL inference engine with handwritten OpenCL C kernels instead of Bytecoder.
+    - `-DUSE_BYTECODER_KERNEL=1` — use Bytecoder-generated OpenCL C kernels (only applies to JOCL engine).
+    - `-DKERNEL_TARGET=CPU` or `-DKERNEL_TARGET=GPU` (default `GPU`) — selects the weight memory layout and kernel variant:
+      - `CPU`: weights stored as `[outputNeurons, inputNeurons]` — sequential access within each work item, cache-friendly for CPU.
+      - `GPU`: weights stored as `[inputNeurons, outputNeurons]` — coalesced access across work items, optimised for GPU memory bandwidth.
+    - Inference runs in batches of 500 inputs. Batch size is controlled by `BATCH_SIZE` constant in `BenchmarkMain.java`.
 11. To classify an image: run the JAR file with a path to an image.

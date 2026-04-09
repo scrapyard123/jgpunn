@@ -10,16 +10,18 @@ public final class MathUtil {
     public record DigitResult(int digit, float probability) {
     }
 
-    public static void softmax(float[] output) {
-        float sum = 0;
-        for (int i = 0; i < output.length; i++) {
-            float exp = (float) Math.exp(output[i]);
-
-            sum += exp;
-            output[i] = exp;
-        }
-        for (int i = 0; i < output.length; i++) {
-            output[i] /= sum;
+    public static void softmaxBatch(float[] batchOutput, int batchSize, int outputSize) {
+        for (int sample = 0; sample < batchSize; sample++) {
+            int offset = sample * outputSize;
+            float sum = 0;
+            for (int i = 0; i < outputSize; i++) {
+                float exp = (float) Math.exp(batchOutput[offset + i]);
+                sum += exp;
+                batchOutput[offset + i] = exp;
+            }
+            for (int i = 0; i < outputSize; i++) {
+                batchOutput[offset + i] /= sum;
+            }
         }
     }
 

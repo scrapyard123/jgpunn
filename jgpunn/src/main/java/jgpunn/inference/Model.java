@@ -28,10 +28,15 @@ public record Model(
 
         JsonNode node = JacksonUtil.readJson(path);
 
-        JacksonUtil.fillFlatArrayTransposed(node.get(0), layer1Weights);
+        boolean gpuLayout = !"CPU".equals(System.getProperty("KERNEL_TARGET"));
+        if (gpuLayout) {
+            JacksonUtil.fillFlatArray(node.get(0), layer1Weights);
+            JacksonUtil.fillFlatArray(node.get(2), layer2Weights);
+        } else {
+            JacksonUtil.fillFlatArrayTransposed(node.get(0), layer1Weights);
+            JacksonUtil.fillFlatArrayTransposed(node.get(2), layer2Weights);
+        }
         JacksonUtil.fillArray(node.get(1), layer1Bias);
-
-        JacksonUtil.fillFlatArrayTransposed(node.get(2), layer2Weights);
         JacksonUtil.fillArray(node.get(3), layer2Bias);
 
         return new Model(layer1Weights, layer1Bias, layer2Weights, layer2Bias);

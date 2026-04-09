@@ -32,7 +32,7 @@ public final class Main {
         Stopwatch stopwatch = new Stopwatch();
 
         try (InferenceEngine inferenceEngine = new BytecoderInferenceEngine(model, stopwatch)) {
-            inferenceEngine.infer(input, output);
+            inferenceEngine.inferBatch(input, output, 1);
         }
 
         // Determine what digit matches the best

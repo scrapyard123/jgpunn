@@ -3,5 +3,5 @@
 package jgpunn.inference;
 
 public interface InferenceEngine extends AutoCloseable {
-    void infer(float[] input, float[] output);
+    void inferBatch(float[] batchInput, float[] batchOutput, int batchSize);
 }

@@ -10,10 +10,15 @@ import jgpunn.util.JacksonUtil;
 import jgpunn.util.MathUtil;
 import tools.jackson.databind.JsonNode;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 
 public final class BenchmarkMain {
+
+    // Number of digits processed in a single batch
+    private static final int BATCH_SIZE = 500;
 
     private BenchmarkMain() {
     }
@@ -23,7 +28,6 @@ public final class BenchmarkMain {
         int[] digits = new int[]{7, 2, 1};
 
         Map<Integer, float[]> input = new HashMap<>();
-        float[] output = new float[Model.LAYER2_SIZE];
 
         // Read the input images
         for (int digit : digits) {
@@ -34,6 +38,20 @@ public final class BenchmarkMain {
 
             input.put(digit, buffer);
         }
+
+        // Build a random batch of BATCH_SIZE digits drawn from the available ones
+        Random random = new Random(42);
+        int[] batchDigits = new int[BATCH_SIZE];
+        for (int b = 0; b < BATCH_SIZE; b++) {
+            batchDigits[b] = digits[random.nextInt(digits.length)];
+        }
+
+        // Build flattened batch input: one input vector per slot
+        float[] batchInput = new float[BATCH_SIZE * Model.INPUT_SIZE];
+        for (int b = 0; b < BATCH_SIZE; b++) {
+            System.arraycopy(input.get(batchDigits[b]), 0, batchInput, b * Model.INPUT_SIZE, Model.INPUT_SIZE);
+        }
+        float[] batchOutput = new float[BATCH_SIZE * Model.LAYER2_SIZE];
 
         // Setup model and inference engine
         Model model = Model.readFromFile("../tensorflow-example/weights.json");
@@ -51,23 +69,26 @@ public final class BenchmarkMain {
         // Run benchmark
         try (inferenceEngine) {
             for (int i = 0; i < 1_000; i++) {
-                int digit = digits[i % digits.length];
+                inferenceEngine.inferBatch(batchInput, batchOutput, BATCH_SIZE);
 
-                inferenceEngine.infer(input.get(digit), output);
-                MathUtil.DigitResult result = MathUtil.determineDigit(output);
+                // Validate each result in the batch
+                for (int b = 0; b < BATCH_SIZE; b++) {
+                    float[] singleOutput = Arrays.copyOfRange(batchOutput, b * Model.LAYER2_SIZE, (b + 1) * Model.LAYER2_SIZE);
+                    MathUtil.DigitResult result = MathUtil.determineDigit(singleOutput);
 
-                if (result.digit() != digit) {
-                    throw new IllegalStateException("Results are different: " + result.digit() + " vs " + digit);
+                    if (result.digit() != batchDigits[b]) {
+                        throw new IllegalStateException("Results are different: " + result.digit() + " vs " + batchDigits[b]);
+                    }
                 }
             }
         }
 
         // Print out metrics
         System.out.println("Running Time: " + stopwatch);
-        System.out.println("Digit: " + digits[(1_000 - 1) % digits.length]);
-        for (float v : output) {
-            System.out.print(v + " ");
-        }
-        System.out.println();
+        System.out.println("Batch digits: " + Arrays.toString(batchDigits));
+        // for (float v : batchOutput) {
+        //     System.out.print(v + " ");
+        // }
+        // System.out.println();
     }
 }

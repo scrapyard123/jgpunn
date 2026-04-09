@@ -9,31 +9,31 @@ CONFIGURATIONS=(bytecoder-jvm bytecoder-opencl-cpu bytecoder-opencl-gpu jocl-byt
 
 # Available configurations
 function bytecoder-jvm {
-  java -cp ./target/"$JAR" -DOPENCL_PLATFORM=NONE jgpunn.BenchmarkMain
+  java -cp ./target/"$JAR" -DOPENCL_PLATFORM=NONE -DKERNEL_TARGET=CPU jgpunn.BenchmarkMain
 }
 
 function bytecoder-opencl-cpu {
-  java -cp ./target/"$JAR" -DOPENCL_PLATFORM="$OPENCL_PLATFORM_CPU" jgpunn.BenchmarkMain
+  java -cp ./target/"$JAR" -DOPENCL_PLATFORM="$OPENCL_PLATFORM_CPU" -DKERNEL_TARGET=CPU jgpunn.BenchmarkMain
 }
 
 function bytecoder-opencl-gpu {
-  java -cp ./target/"$JAR" -DOPENCL_PLATFORM="$OPENCL_PLATFORM_GPU" jgpunn.BenchmarkMain
+  java -cp ./target/"$JAR" -DOPENCL_PLATFORM="$OPENCL_PLATFORM_GPU" -DKERNEL_TARGET=GPU jgpunn.BenchmarkMain
 }
 
 function jocl-bytecoder-kernel-opencl-cpu {
-  java -cp ./target/"$JAR" -DINFERENCE_ENGINE=JOCL -DUSE_BYTECODER_KERNEL=1 -DOPENCL_PLATFORM="$OPENCL_PLATFORM_CPU" jgpunn.BenchmarkMain
+  java -cp ./target/"$JAR" -DINFERENCE_ENGINE=JOCL -DUSE_BYTECODER_KERNEL=1 -DOPENCL_PLATFORM="$OPENCL_PLATFORM_CPU" -DKERNEL_TARGET=CPU jgpunn.BenchmarkMain
 }
 
 function jocl-handwritten-kernel-opencl-cpu {
-  java -cp ./target/"$JAR" -DINFERENCE_ENGINE=JOCL -DOPENCL_PLATFORM="$OPENCL_PLATFORM_CPU" jgpunn.BenchmarkMain
+  java -cp ./target/"$JAR" -DINFERENCE_ENGINE=JOCL -DOPENCL_PLATFORM="$OPENCL_PLATFORM_CPU" -DKERNEL_TARGET=CPU jgpunn.BenchmarkMain
 }
 
 function jocl-bytecoder-kernel-opencl-gpu {
-  java -cp ./target/"$JAR" -DINFERENCE_ENGINE=JOCL -DUSE_BYTECODER_KERNEL=1 -DOPENCL_PLATFORM="$OPENCL_PLATFORM_GPU" jgpunn.BenchmarkMain
+  java -cp ./target/"$JAR" -DINFERENCE_ENGINE=JOCL -DUSE_BYTECODER_KERNEL=1 -DOPENCL_PLATFORM="$OPENCL_PLATFORM_GPU" -DKERNEL_TARGET=GPU jgpunn.BenchmarkMain
 }
 
 function jocl-handwritten-kernel-opencl-gpu {
-  java -cp ./target/"$JAR" -DINFERENCE_ENGINE=JOCL -DOPENCL_PLATFORM="$OPENCL_PLATFORM_GPU" jgpunn.BenchmarkMain
+  java -cp ./target/"$JAR" -DINFERENCE_ENGINE=JOCL -DOPENCL_PLATFORM="$OPENCL_PLATFORM_GPU" -DKERNEL_TARGET=GPU jgpunn.BenchmarkMain
 }
 
 # Run benchmark for each configuration

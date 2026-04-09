@@ -6,7 +6,7 @@ import de.mirkosertic.bytecoder.api.opencl.Kernel;
 
 import static de.mirkosertic.bytecoder.api.opencl.GlobalFunctions.get_global_id;
 
-public class DenseReLuKernel extends Kernel {
+public class DenseReLuKernelBatchGpu extends Kernel {
 
     private final float[] input;
     private final float[] weights;
@@ -15,24 +15,29 @@ public class DenseReLuKernel extends Kernel {
 
     // We cannot use array.length inside kernel
     private final int inputLength;
+    private final int outputLength;
 
-    public DenseReLuKernel(float[] input, float[] weights, float[] bias, float[] output) {
+    public DenseReLuKernelBatchGpu(float[] input, float[] weights, float[] bias, float[] output,
+                                    int inputLength, int outputLength) {
         this.input = input;
         this.weights = weights;
         this.bias = bias;
         this.output = output;
-
-        inputLength = input.length;
+        this.inputLength = inputLength;
+        this.outputLength = outputLength;
     }
 
     @Override
     public void processWorkItem() {
-        int id = get_global_id(0);
-        int offset = id * inputLength;
+        int id = get_global_id(0);  // flat index: sample * outputLength + neuron
+        int sample = id / outputLength;
+        int neuron = id % outputLength;
 
-        float value = bias[id];
+        // weights layout: [inputLength, outputLength] — coalesced across work items
+        float value = bias[neuron];
+        int inputOffset = sample * inputLength;
         for (int i = 0; i < inputLength; i++) {
-            value += input[i] * weights[offset + i];
+            value += input[inputOffset + i] * weights[i * outputLength + neuron];
         }
 
         // ReLU activation function
